@@ -12,10 +12,10 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { SiteShell } from '@/components/site-shell';
-import { siteQuery } from '@/lib/site';
-import { supabase } from '@/integrations/supabase/client';
-import { Toaster } from '@/components/ui/sonner';
+import { SiteShell } from "@/components/site-shell";
+import { siteQuery } from "@/lib/site";
+import { supabase } from "@/integrations/supabase/client";
+import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
   return (
@@ -78,7 +78,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  loader: ({context}) => context.queryClient.ensureQueryData(siteQuery),
+  loader: ({ context }) => context.queryClient.ensureQueryData(siteQuery),
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
@@ -87,7 +87,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "City Pin Builders | Land & Homes in Dharmapuri" },
-      { name: "description", content: "Discover land and housing opportunities with City Pin Builders in Dharmapuri, Tamil Nadu." },
+      {
+        name: "description",
+        content:
+          "Discover land and housing opportunities with City Pin Builders in Dharmapuri, Tamil Nadu.",
+      },
       { property: "og:title", content: "City Pin Builders" },
       { property: "og:description", content: "Land and homes for the future you want to build." },
       { property: "og:type", content: "website" },
@@ -101,7 +105,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.png", type: "image/png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;600;700&display=swap" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;600;700&display=swap",
+      },
     ],
   }),
   shellComponent: RootShell,
@@ -128,19 +135,21 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   useEffect(() => {
-    const {data} = supabase.auth.onAuthStateChange((event) => {
-      if(event !== 'SIGNED_IN' && event !== 'SIGNED_OUT' && event !== 'USER_UPDATED') return;
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       void router.invalidate();
-      if(event !== 'SIGNED_OUT') void queryClient.invalidateQueries();
-      else queryClient.removeQueries({queryKey:['admin']});
+      if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
+      else queryClient.removeQueries({ queryKey: ["admin"] });
     });
     return () => data.subscription.unsubscribe();
-  }, [router,queryClient]);
+  }, [router, queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <SiteShell><Outlet /></SiteShell>
+      <SiteShell>
+        <Outlet />
+      </SiteShell>
       <Toaster />
     </QueryClientProvider>
   );

@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.has_role(uuid,public.app_role) FROM anon; REVOKE EXECUTE ON FUNCTION public.assign_verified_site_admin() FROM anon,authenticated; GRANT EXECUTE ON FUNCTION public.has_role(uuid,public.app_role) TO authenticated;

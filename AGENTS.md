@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Public content is loaded through a shared Query-backed server function using the publishable client and published-only RLS; this keeps server-rendered pages consistent and prevents draft exposure.
+- Admin screens live under the client-only authenticated layout, and every management server function verifies the protected role table; authentication alone never grants editing access.
+- Property photographs use private storage with published-project read policies and short-lived signed URLs; workspace rules do not allow public buckets.
+- Keep editable company facts, projects, locations, video references, testimonials and enquiries in database tables; never seed application records on page load.
+- External videos use official platform embeds with original-source links; generated landscape imagery is illustrative and must not stand in for verified project photographs.
