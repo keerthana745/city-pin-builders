@@ -1,0 +1,3 @@
+CREATE POLICY published_property_media ON storage.objects FOR SELECT TO anon,authenticated USING(bucket_id='property-media' AND EXISTS(SELECT 1 FROM public.projects WHERE published AND name=ANY(images)));
+CREATE POLICY admin_property_media ON storage.objects FOR ALL TO authenticated USING(bucket_id='property-media' AND public.has_role(auth.uid(),'admin')) WITH CHECK(bucket_id='property-media' AND public.has_role(auth.uid(),'admin'));
+CREATE INDEX projects_location_idx ON public.projects(location_id); CREATE INDEX enquiries_project_idx ON public.enquiries(project_id); CREATE INDEX roles_user_idx ON public.user_roles(user_id);
