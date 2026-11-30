@@ -1,7 +1,13 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useSite, towns, filterProjects, pageHead } from "@/lib/site";
-import { PageHeading, ContactBand } from "@/components/site-shell";
-import { ProjectGrid } from "@/components/project-grid";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { ArrowUpRight, MessageCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Reveal } from "@/components/reveal";
+import { PageHero } from "@/components/media";
+import { ContactBand } from "@/components/site-shell";
+import { ProjectGrid, TownChips, useProjectCards } from "@/components/project-cards";
+import { useSite, pageHead, whatsappUrl } from "@/lib/site";
+import { pageMedia } from "@/lib/page-media";
+
 export const Route = createFileRoute("/projects")({
   validateSearch: (s: Record<string, unknown>): { town?: string; locality?: string } => ({
     ...(typeof s["town"] === "string" ? { town: s["town"] } : {}),
@@ -10,59 +16,96 @@ export const Route = createFileRoute("/projects")({
   head: () =>
     pageHead(
       "Our projects",
-      "Explore published land and housing projects by town and locality with City Pin Builders.",
+      "Explore City Pin Builders plot layouts and housing projects in Dharmapuri: Divyam Nagar, Santhi Garden, Gunavathi Nagar, Sai Nagar and Oddapatti.",
     ),
   component: Projects,
 });
+
 function Projects() {
-  const { projects, locations } = useSite();
-  const { town = "", locality = "" } = Route.useSearch();
+  const { company } = useSite();
+  const cards = useProjectCards();
+  const { town = "" } = Route.useSearch();
   const navigate = useNavigate({ from: "/projects" });
-  const shown = filterProjects(projects, locations, town, locality);
+  const active = town || "All";
+  const shown = active === "All" ? cards : cards.filter((c) => c.town === active);
   return (
     <>
-      <PageHeading
-        eyebrow="Find your place"
-        title="Land for your next chapter."
-        description="Explore our published properties. Confirm the latest availability and arrange a site visit with our team."
-      />
-      <section className="section container-wide">
-        <div className="grid sm:grid-cols-[1fr_1fr_auto] gap-5 items-end mb-10">
-          <label className="form-label">
-            Town
-            <select
-              className="field"
-              value={town}
-              onChange={(e) => void navigate({ search: { town: e.target.value } })}
-            >
-              <option value="">All towns</option>
-              {towns.map((t) => (
-                <option key={t}>{t}</option>
-              ))}
-            </select>
-          </label>
-          <label className="form-label">
-            Locality
-            <select
-              className="field"
-              value={locality}
-              onChange={(e) =>
-                void navigate({ search: (prev) => ({ ...prev, locality: e.target.value }) })
+      <PageHero
+        media={pageMedia.projects}
+        eyebrow="Our projects"
+        title={
+          <>
+            Land for your
+            <br />
+            next <em>chapter.</em>
+          </>
+        }
+      >
+        Named plot layouts and housing projects. Choose a location to see what we have there.
+      </PageHero>
+
+      <section className="finder finder-compact">
+        <div className="container-wide">
+          <Reveal>
+            <div className="eyebrow text-primary mb-5">Filter by location</div>
+            <TownChips
+              value={active}
+              cards={cards}
+              onChange={(t) =>
+                void navigate({ search: t === "All" ? {} : { town: t }, replace: true })
               }
-            >
-              <option value="">All localities</option>
-              {locations
-                .filter((l) => (!town || l.town === town) && l.locality)
-                .map((l) => (
-                  <option key={l.id}>{l.locality}</option>
-                ))}
-            </select>
-          </label>
-          <p className="text-xs text-muted-foreground pb-3">
-            {shown.length} published {shown.length === 1 ? "project" : "projects"}
-          </p>
+            />
+          </Reveal>
         </div>
-        <ProjectGrid projects={shown} />
+      </section>
+
+      <section className="section container-wide">
+        <div className="section-heading">
+          <div>
+            <div className="eyebrow text-primary">
+              {shown.length} {shown.length === 1 ? "project" : "projects"}
+            </div>
+            <h2 className="section-title">
+              {active === "All" ? "All our projects" : `Projects in ${active}`}
+            </h2>
+          </div>
+        </div>
+        <div key={active} className="project-swap" aria-live="polite">
+          {shown.length ? (
+            <ProjectGrid cards={shown} />
+          ) : (
+            <div className="empty-projects">
+              <div>
+                <h3>Opportunities in {active}</h3>
+                <p>
+                  We don’t have a named project listed for {active} on this website yet. Our team
+                  can share the latest land and plot options in the area.
+                </p>
+              </div>
+              <Button size="lg" asChild>
+                <a
+                  href={whatsappUrl(
+                    company.phone,
+                    `Hello City Pin Builders, I'm looking for land in ${active}.`,
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <MessageCircle /> Ask about {active}
+                </a>
+              </Button>
+            </div>
+          )}
+        </div>
+        <div className="note-box">
+          <p>
+            Photographs shown are illustrative landscapes, not pictures of the projects. Plot sizes,
+            prices, approval status and availability are confirmed by our team for each property.
+          </p>
+          <Link to="/locations" className="text-link">
+            Other localities we serve <ArrowUpRight size={15} />
+          </Link>
+        </div>
       </section>
       <ContactBand />
     </>

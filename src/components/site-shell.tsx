@@ -1,5 +1,7 @@
+import "./home-extra.css";
+import "./polish.css";
 import { Link, useLocation } from "@tanstack/react-router";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   ArrowUpRight,
   MapPin,
@@ -13,7 +15,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSite, whatsappUrl, towns, safeHttpsUrl } from "@/lib/site";
-import logo from "@/assets/city-pin-logo.png.asset.json";
+import { logo } from "@/lib/media";
 export function Brand() {
   return (
     <Link to="/" className="brand">
@@ -29,80 +31,100 @@ export function Brand() {
 }
 const nav = [
   ["Home", "/"],
-  ["About", "/about"],
+  ["About Us", "/about"],
   ["Projects", "/projects"],
+  ["Locations", "/locations"],
+  ["Services", "/services"],
+  ["Gallery", "/gallery"],
   ["Videos", "/videos"],
   ["Contact", "/contact"],
 ] as const;
+// Pages that open with a full-bleed hero, so the header floats transparently over it.
+const heroPages = new Set<string>(nav.map(([, to]) => to));
 export function SiteShell({ children }: { children: ReactNode }) {
   const { company } = useSite();
   const [open, setOpen] = useState(false);
-  const [town, setTown] = useState("Dharmapuri");
   const pathname = useLocation({ select: (l) => l.pathname });
+  const [atTop, setAtTop] = useState(true);
+  useEffect(() => {
+    const root = document.documentElement;
+    let raf = 0;
+    const apply = () => {
+      raf = 0;
+      const y = window.scrollY;
+      setAtTop(y < 40);
+      root.style.setProperty("--scroll", String(Math.round(y)));
+      const max = root.scrollHeight - window.innerHeight;
+      root.style.setProperty("--progress", max > 0 ? String(y / max) : "0");
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(apply);
+    };
+    apply();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   if (pathname === "/auth" || pathname === "/reset-password" || pathname.startsWith("/admin"))
     return <>{children}</>;
   return (
     <>
-      <header className="container-wide site-header">
-        <Brand />
-        <nav className="desktop-nav flex items-center gap-7" aria-label="Main navigation">
-          {nav.map(([label, to]) => (
-            <Link key={to} to={to} activeOptions={{ exact: to === "/" }} className="nav-link">
-              {label}
-            </Link>
-          ))}
-        </nav>
-        <div className="flex items-center gap-5 shrink-0">
-          <div className="desktop-location flex items-center gap-1">
-            <MapPin size={14} />
-            <select
-              className="header-location"
-              aria-label="Choose location"
-              value={town}
-              onChange={(e) => setTown(e.target.value)}
-            >
-              {towns.map((t) => (
-                <option key={t}>{t}</option>
-              ))}
-            </select>
-          </div>
-          <Button asChild className="desktop-enquiry h-10 text-xs rounded-sm">
-            <a
-              href={whatsappUrl(company.phone, `Hello, I’m interested in property in ${town}.`)}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <MessageCircle /> WhatsApp Enquiry
-            </a>
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="mobile-nav"
-            aria-label={open ? "Close menu" : "Open menu"}
-            onClick={() => setOpen(!open)}
-          >
-            {open ? <X /> : <Menu />}
-          </Button>
-        </div>
-      </header>
-      {open && (
-        <nav className="mobile-nav border-y border-border px-5 py-5" aria-label="Mobile navigation">
-          <div className="grid gap-3">
+      <div className="scroll-progress" aria-hidden="true" />
+      <div
+        className={`header-wrap${heroPages.has(pathname) ? " over-hero" : ""}${atTop ? " at-top" : ""}`}
+      >
+        <header className="container-wide site-header">
+          <Brand />
+          <nav className="desktop-nav flex items-center gap-7" aria-label="Main navigation">
             {nav.map(([label, to]) => (
-              <Link key={to} to={to} onClick={() => setOpen(false)} className="nav-link">
+              <Link key={label} to={to} activeOptions={{ exact: to === "/" }} className="nav-link">
                 {label}
               </Link>
             ))}
-            <Button asChild>
-              <a href={whatsappUrl(company.phone)}>
-                <MessageCircle />
-                WhatsApp Enquiry
+          </nav>
+          <div className="flex items-center gap-5 shrink-0">
+            <Button asChild className="desktop-enquiry h-10 text-xs rounded-sm">
+              <a href={whatsappUrl(company.phone)} target="_blank" rel="noopener noreferrer">
+                <MessageCircle /> Enquire Now
               </a>
             </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="mobile-nav"
+              aria-label={open ? "Close menu" : "Open menu"}
+              onClick={() => setOpen(!open)}
+            >
+              {open ? <X /> : <Menu />}
+            </Button>
           </div>
-        </nav>
-      )}
+        </header>
+        {open && (
+          <nav
+            className="mobile-nav mobile-nav-panel border-y border-border px-5 py-5 bg-background text-foreground"
+            aria-label="Mobile navigation"
+          >
+            <div className="grid gap-3">
+              {nav.map(([label, to]) => (
+                <Link
+                  key={label}
+                  to={to}
+                  activeOptions={{ exact: to === "/" }}
+                  onClick={() => setOpen(false)}
+                  className="nav-link mobile-link"
+                >
+                  {label}
+                </Link>
+              ))}
+              <Button asChild>
+                <a href={whatsappUrl(company.phone)}>
+                  <MessageCircle />
+                  WhatsApp Enquiry
+                </a>
+              </Button>
+            </div>
+          </nav>
+        )}
+      </div>
       <main>{children}</main>
       <footer className="footer">
         <div className="container-wide">
@@ -146,7 +168,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
               <h3>Discover</h3>
               <ul>
                 {nav.map(([label, to]) => (
-                  <li key={to}>
+                  <li key={label}>
                     <Link to={to}>{label}</Link>
                   </li>
                 ))}

@@ -2,7 +2,8 @@ import { useState, type FormEvent } from "react";
 import { ArrowUpRight, CheckCircle2, MessageCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { useSite, towns, propertyTypes, whatsappUrl } from "@/lib/site";
+import { useSite, towns, whatsappUrl } from "@/lib/site";
+import { interestOptions } from "@/lib/content";
 import { enquirySchema } from "@/lib/enquiry";
 export function EnquiryForm({ projectId = "" }: { projectId?: string }) {
   const { projects, company } = useSite();
@@ -26,24 +27,38 @@ export function EnquiryForm({ projectId = "" }: { projectId?: string }) {
       return;
     }
     setBusy(true);
-    try {
-      const { error } = await supabase.from("enquiries").insert(parsed.data);
-      if (error) throw error;
-      setSuccess(true);
-    } catch {
-      setError("Your enquiry could not be sent. Please try again, or contact us on WhatsApp.");
-    } finally {
-      setBusy(false);
+    const d = parsed.data;
+    const text = [
+      "Hello City Pin Builders, I'd like to enquire about a property.",
+      `Name: ${d.name}`,
+      `Phone: ${d.phone}`,
+      d.preferred_location ? `Preferred location: ${d.preferred_location}` : "",
+      d.property_type ? `Interested in: ${d.property_type}` : "",
+      d.message ? `Message: ${d.message}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+    // Open WhatsApp first (inside the click gesture) so pop-up blockers allow it.
+    const opened = window.open(whatsappUrl(company.phone, text), "_blank", "noopener,noreferrer");
+    // Keep the existing database record of the enquiry as a best-effort backup.
+    void supabase
+      .from("enquiries")
+      .insert(d)
+      .then(() => undefined);
+    setBusy(false);
+    if (!opened) {
+      setError("Your browser blocked WhatsApp. Please use the “Chat on WhatsApp” button below.");
     }
+    setSuccess(true);
   }
   if (success)
     return (
       <div className="success-message" role="status">
         <CheckCircle2 size={38} className="text-primary" />
-        <h3>Your enquiry is with us.</h3>
+        <h3>Your enquiry is ready in WhatsApp.</h3>
         <p className="section-intro mt-0">
-          Thank you for reaching out. City Pin Builders will contact you on the phone number you
-          provided.
+          Please press send in WhatsApp to deliver your message. City Pin Builders will reply on the
+          number you provided.
         </p>
         <div className="flex gap-3 flex-wrap">
           <Button asChild>
@@ -97,22 +112,24 @@ export function EnquiryForm({ projectId = "" }: { projectId?: string }) {
         Property type
         <select className="field" name="property_type">
           <option value="">Select property type</option>
-          {propertyTypes.map((t) => (
+          {interestOptions.map((t) => (
             <option key={t}>{t}</option>
           ))}
         </select>
       </label>
-      <label className="form-label form-full">
-        Project of interest
-        <select className="field" name="project_id" defaultValue={projectId}>
-          <option value="">Help me find a suitable project</option>
-          {projects.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      {projects.length > 0 && (
+        <label className="form-label form-full">
+          Project of interest
+          <select className="field" name="project_id" defaultValue={projectId}>
+            <option value="">Help me find a suitable project</option>
+            {projects.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <label className="form-label form-full">
         Your message
         <textarea
@@ -129,11 +146,11 @@ export function EnquiryForm({ projectId = "" }: { projectId?: string }) {
       )}
       <div className="form-full flex items-center justify-between flex-wrap gap-4">
         <p className="text-[10px] text-muted-foreground">
-          Your details are only shared with our team.
+          Opens WhatsApp with your enquiry ready to send.
         </p>
         <Button size="lg" type="submit" disabled={busy}>
           {busy ? <Loader2 className="animate-spin" /> : <ArrowUpRight />}
-          {busy ? "Sending…" : "Send enquiry"}
+          {busy ? "Opening…" : "Send via WhatsApp"}
         </Button>
       </div>
     </form>
