@@ -444,6 +444,7 @@ body {
 
 /* Contact banner hero: client artwork carries its own headline */
 .page-hero.is-banner {
+  padding-top: 112px;
   flex-direction: column;
   align-items: stretch;
   background: linear-gradient(165deg, var(--forest), var(--forest-deep));
@@ -480,8 +481,12 @@ body {
 }
 @media (min-width: 901px) and (min-aspect-ratio: 3/2) {
   .page-hero.is-banner {
+    padding-top: 0;
     flex-direction: row;
     align-items: center;
+  }
+  .page-hero.is-banner .hero-actions {
+    display: none;
   }
   .page-hero.is-banner .page-hero-media {
     position: absolute;
@@ -1010,6 +1015,9 @@ body {
   .pill {
     font-size: 15px;
     padding: 10px 18px;
+  }
+  .page-hero.is-banner {
+    padding-top: 82px;
   }
   .page-hero.is-banner .page-hero-media {
     max-height: 50svh;

@@ -33,6 +33,20 @@ function Contact() {
         banner
         scrollTo="#enquiry"
         media={pageMedia.contact}
+        actions={
+          <>
+            <Button variant="gold" size="lg" asChild>
+              <a href={tel}>
+                <Phone /> Call Now
+              </a>
+            </Button>
+            <Button variant="hero" size="lg" asChild>
+              <a href={whatsappUrl(company.phone)} target="_blank" rel="noopener noreferrer">
+                <MessageCircle /> WhatsApp Us
+              </a>
+            </Button>
+          </>
+        }
         eyebrow="Contact us"
         title={
           <>

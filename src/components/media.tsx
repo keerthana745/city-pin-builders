@@ -99,7 +99,7 @@ export function PageHero({
   return (
     <section
       className={`page-hero${banner ? " is-banner" : ""}`}
-      style={{ backgroundImage: `url(${media.video?.poster ?? media.image})` }}
+      style={banner ? undefined : { backgroundImage: `url(${media.video?.poster ?? media.image})` }}
     >
       {media.video ? (
         <LoopVideo video={media.video} className="page-hero-media" />
